@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+    body { font-family: Arial; text-align: center; margin-top: 30px; }
+    input, button { padding: 10px; margin: 5px; }
+    table { margin: 20px auto; border-collapse: collapse; width: 90%; }
+    th, td { border: 1px solid #ccc; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h2>📱 Mobile Search (Training.xlsx)</h2>
+
+<input type="file" id="fileInput" accept=".xlsx, .xls">
+<br>
+<input type="text" id="search" placeholder="Enter Mobile Number">
+<button onclick="searchData()">Search</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>Sl.No</th>
+      <th>Name</th>
+      <th>Mobile Number</th>
+      <th>Unique Id</th>
+    </tr>
+  </thead>
+  <tbody id="resultBody"></tbody>
+</table>
+
+<script>
+let excelData = [];
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    const data = new Uint8Array(event.target.result);
+    const workbook = XLSX.read(data, { type: 'array' });
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    excelData = XLSX.utils.sheet_to_json(sheet);
+    alert("Excel Loaded Successfully!");
+  };
+
+  reader.readAsArrayBuffer(file);
+});
+
+function searchData() {
+  const input = document.getElementById("search").value;
+  const tbody = document.getElementById("resultBody");
+  tbody.innerHTML = "";
+
+  const result = excelData.filter(row => 
+    String(row["Mobile Number"]).includes(input)
+  );
+
+  if (result.length === 0) {
+    tbody.innerHTML = "<tr><td colspan='4'>No Data Found</td></tr>";
+    return;
+  }
+
+  result.forEach(row => {
+    const tr = `
+      <tr>
+        <td>${row["Sl.No"]}</td>
+        <td>${row["Name"]}</td>
+        <td>${row["Mobile Number"]}</td>
+        <td>${row["Unique Id"]}</td>
+      </tr>`;
+    tbody.innerHTML += tr;
+  });
+}
+</script>
+
+</body>
+</html>
